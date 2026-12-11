@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "max_len": 256,
+  "batch_size": 16,
+  "epochs": 3,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "class_weights": {
+    "real": 0.5235222023192232,
+    "fake": 11.128256513026052
+  },
+  "label_map": {
+    "0": "real",
+    "1": "fake"
+  },
+  "primary_metric": "f1 of the fake class (selected on the validation set)",
+  "inference_protocol": "batch prediction over the whole test set, tokenization included, reported in ms per sample, hardware must be written next to the result",
+  "threshold_protocol": "report the default threshold AND a threshold tuned on the validation set to maximize fake-class F1",
+  "split_info": {
+    "train": {
+      "size": 11106,
+      "fake": 499,
+      "fake_ratio": 0.0449
+    },
+    "val": {
+      "size": 2380,
+      "fake": 107,
+      "fake_ratio": 0.045
+    },
+    "test": {
+      "size": 2381,
+      "fake": 107,
+      "fake_ratio": 0.0449
+    }
+  },
+  "dedup_info": {
+    "rows_before": 17880,
+    "conflict_rows_removed": 0,
+    "duplicates_removed": 2013,
+    "rows_after": 15867
+  }
+}

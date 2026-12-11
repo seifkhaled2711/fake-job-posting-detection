@@ -1,0 +1,40 @@
+{
+  "model": "ELECTRA",
+  "accuracy": 0.9718605627887442,
+  "precision": 0.696078431372549,
+  "recall": 0.6635514018691588,
+  "f1": 0.6794258373205742,
+  "macro_f1": 0.8323551325851717,
+  "pr_auc": 0.6852898763575966,
+  "roc_auc": 0.9603933946522658,
+  "threshold_tuned": {
+    "threshold": 0.9373829364776611,
+    "accuracy": 0.9710205795884083,
+    "precision": 0.7159090909090909,
+    "recall": 0.5887850467289719,
+    "f1": 0.6461538461538462,
+    "macro_f1": 0.8155227299523337,
+    "pr_auc": 0.6852898763575966,
+    "roc_auc": 0.9603933946522658
+  },
+  "train_time_s": 124.77354078200003,
+  "inference_ms": 1.9502550755984749,
+  "model_size_mb": 54.263081,
+  "n_parameters": 13549314,
+  "hyperparameters": {
+    "seed": 42,
+    "max_len": 256,
+    "batch_size": 16,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "model_name": "google/electra-small-discriminator",
+    "best_epoch": 3,
+    "mixed_precision": true,
+    "inference_batch_size": 32
+  },
+  "seed": 42,
+  "hardware": "Tesla T4",
+  "selected_by": "best epoch by validation F1 (threshold 0.5); decision threshold tuned on the validation set"
+}
