@@ -1,0 +1,40 @@
+{
+  "model": "BERT",
+  "accuracy": 0.9815203695926081,
+  "precision": 0.8461538461538461,
+  "recall": 0.719626168224299,
+  "f1": 0.7777777777777778,
+  "macro_f1": 0.884068555847697,
+  "pr_auc": 0.8484502475360503,
+  "roc_auc": 0.9717858933576636,
+  "threshold_tuned": {
+    "threshold": 0.8557305932044983,
+    "accuracy": 0.9806803863922722,
+    "precision": 0.8674698795180723,
+    "recall": 0.6728971962616822,
+    "f1": 0.7578947368421053,
+    "macro_f1": 0.8739167472486992,
+    "pr_auc": 0.8484502475360503,
+    "roc_auc": 0.9717858933576636
+  },
+  "train_time_s": 470.8094040919999,
+  "inference_ms": 3.491956379252416,
+  "model_size_mb": 437.98688,
+  "n_parameters": 109483778,
+  "hyperparameters": {
+    "seed": 42,
+    "max_len": 256,
+    "batch_size": 16,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "model_name": "bert-base-uncased",
+    "best_epoch": 2,
+    "mixed_precision": true,
+    "inference_batch_size": 32
+  },
+  "seed": 42,
+  "hardware": "Tesla T4",
+  "selected_by": "best epoch by validation F1 (threshold 0.5); decision threshold tuned on the validation set"
+}

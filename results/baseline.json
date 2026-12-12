@@ -1,0 +1,35 @@
+{
+  "model": "TFIDF+LogReg",
+  "accuracy": 0.9819403611927762,
+  "precision": 0.8809523809523809,
+  "recall": 0.6915887850467289,
+  "f1": 0.774869109947644,
+  "macro_f1": 0.8827309890145133,
+  "pr_auc": 0.8399729000273646,
+  "roc_auc": 0.9712721623554361,
+  "threshold_tuned": {
+    "threshold": 0.13070488172613315,
+    "accuracy": 0.9832003359932802,
+    "precision": 0.9240506329113924,
+    "recall": 0.6822429906542056,
+    "f1": 0.7849462365591398,
+    "macro_f1": 0.8881024889089405,
+    "pr_auc": 0.8399729000273646,
+    "roc_auc": 0.9712721623554361
+  },
+  "train_time_s": 14.381435295999836,
+  "inference_ms": 0.5901208509032521,
+  "model_size_mb": 2.57584,
+  "n_parameters": 50001,
+  "hyperparameters": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "C": 100.0,
+    "class_weight": "balanced"
+  },
+  "seed": 42,
+  "hardware": "x86_64",
+  "selected_by": "highest validation F1 among the tuned baselines"
+}

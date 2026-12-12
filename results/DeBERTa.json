@@ -1,0 +1,40 @@
+{
+  "model": "DeBERTa",
+  "accuracy": 0.9727005459890802,
+  "precision": 0.7386363636363636,
+  "recall": 0.6074766355140186,
+  "f1": 0.6666666666666666,
+  "macro_f1": 0.8262170644478505,
+  "pr_auc": 0.7336489237884941,
+  "roc_auc": 0.9502585094403209,
+  "threshold_tuned": {
+    "threshold": 0.8562121987342834,
+    "accuracy": 0.9731205375892482,
+    "precision": 0.7590361445783133,
+    "recall": 0.5887850467289719,
+    "f1": 0.6631578947368421,
+    "macro_f1": 0.8245798222590597,
+    "pr_auc": 0.7336489237884941,
+    "roc_auc": 0.9502585094403209
+  },
+  "train_time_s": 484.34575116199994,
+  "inference_ms": 4.322654932381365,
+  "model_size_mb": 567.620139,
+  "n_parameters": 141896450,
+  "hyperparameters": {
+    "seed": 42,
+    "max_len": 256,
+    "batch_size": 16,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "model_name": "microsoft/deberta-v3-small",
+    "best_epoch": 3,
+    "mixed_precision": true,
+    "inference_batch_size": 32
+  },
+  "seed": 42,
+  "hardware": "Tesla T4",
+  "selected_by": "best epoch by validation F1 (threshold 0.5); decision threshold tuned on the validation set"
+}

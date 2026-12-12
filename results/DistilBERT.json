@@ -1,0 +1,40 @@
+{
+  "model": "DistilBERT",
+  "accuracy": 0.9819403611927762,
+  "precision": 0.8076923076923077,
+  "recall": 0.7850467289719626,
+  "f1": 0.7962085308056872,
+  "macro_f1": 0.8933800289712901,
+  "pr_auc": 0.8801720230170911,
+  "roc_auc": 0.9830263276864022,
+  "threshold_tuned": {
+    "threshold": 0.7515569925308228,
+    "accuracy": 0.9815203695926081,
+    "precision": 0.8058252427184466,
+    "recall": 0.7757009345794392,
+    "f1": 0.7904761904761904,
+    "macro_f1": 0.8904050548163026,
+    "pr_auc": 0.8801720230170911,
+    "roc_auc": 0.9830263276864022
+  },
+  "train_time_s": 256.209906384,
+  "inference_ms": 2.495891217555609,
+  "model_size_mb": 267.854649,
+  "n_parameters": 66955010,
+  "hyperparameters": {
+    "seed": 42,
+    "max_len": 256,
+    "batch_size": 16,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "model_name": "distilbert-base-uncased",
+    "best_epoch": 3,
+    "mixed_precision": true,
+    "inference_batch_size": 32
+  },
+  "seed": 42,
+  "hardware": "Tesla T4",
+  "selected_by": "best epoch by validation F1 (threshold 0.5); decision threshold tuned on the validation set"
+}

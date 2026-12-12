@@ -1,0 +1,40 @@
+{
+  "model": "ALBERT",
+  "accuracy": 0.9655606887862243,
+  "precision": 0.6262626262626263,
+  "recall": 0.5794392523364486,
+  "f1": 0.6019417475728155,
+  "macro_f1": 0.7919717517495333,
+  "pr_auc": 0.6034845480992337,
+  "roc_auc": 0.9479405551582702,
+  "threshold_tuned": {
+    "threshold": 0.44718870520591736,
+    "accuracy": 0.9651406971860563,
+    "precision": 0.6176470588235294,
+    "recall": 0.5887850467289719,
+    "f1": 0.6028708133971292,
+    "macro_f1": 0.7923205373816307,
+    "pr_auc": 0.6034845480992337,
+    "roc_auc": 0.9479405551582702
+  },
+  "train_time_s": 610.763290292,
+  "inference_ms": 5.896692781604387,
+  "model_size_mb": 46.748401,
+  "n_parameters": 11685122,
+  "hyperparameters": {
+    "seed": 42,
+    "max_len": 256,
+    "batch_size": 16,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "model_name": "albert-base-v2",
+    "best_epoch": 3,
+    "mixed_precision": true,
+    "inference_batch_size": 32
+  },
+  "seed": 42,
+  "hardware": "Tesla T4",
+  "selected_by": "best epoch by validation F1 (threshold 0.5); decision threshold tuned on the validation set"
+}
