@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.0
+transformers>=4.40
+sentencepiece
+protobuf
+# torch: install separately (see README); CPU build is enough:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
