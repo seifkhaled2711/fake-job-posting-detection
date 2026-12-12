@@ -42,3 +42,88 @@ Of the 107 fake postings, 42 were detected by all six transformers and 17 (16%) 
 
 ### Limitations
 The test set has only 107 fake postings, so differences of one or two points are not reliable. Each model was trained once with one seed. Texts are cut at 256 tokens, so the end of most postings (usually requirements and benefits) is not seen by the transformers. The explainability results (LIME) showed that the transformers can rely on industry words such as "oil" and "gas" rather than on scam wording, which is a risk for generalization. Results come from one dataset (EMSCAD) and period.
+
+
+## FastAPI backend
+
+A local REST API serves the fine-tuned models. It is built with FastAPI and served with Uvicorn.
+
+### Features
+- The model is **loaded once** and kept in memory (DistilBERT at startup; the other models on their first request, then cached).
+- `GET /health`: service status, device and loaded models.
+- `GET /models`: models that can be used.
+- `POST /predict`: classifies one job posting and returns the label (`fake` or `real`) with its confidence.
+- **Model selection:** the `model` field of the request chooses one of the compared models (`DistilBERT`, `BERT`, `RoBERTa`, `ELECTRA`, `ALBERT`, `DeBERTa`).
+- **Input validation:** an empty text, a text longer than 20,000 characters, an unknown model, or a model whose weights are missing returns a clear error (422 or 404).
+- The text is cleaned with the same function as in the shared notebook (HTML, placeholders, links), because the models were trained on cleaned text.
+- Automatic Swagger UI at `/docs`.
+
+The API was tested with DistilBERT and ELECTRA on Windows with Python 3.14 (CPU only). The other four models use the same code path.
+
+### Folder layout expected by the API
+```
+fake-job-posting-detection/
+  api/app.py
+  api/requirements.txt
+  models/<ModelName>.pt        <- weights (download link below, not stored in GitHub)
+  results/config.json          <- gives max_len
+  results/<ModelName>.json     <- gives the decision threshold tuned on the validation set
+```
+File names must match the model names exactly (for example `models/DistilBERT.pt` and `results/DistilBERT.json`).
+
+### Setup and run
+1. **Download the weights** from the shared Drive folder and put the `.pt` files you want in the `models/` folder (DistilBERT alone is enough to start):
+   https://drive.google.com/drive/folders/1tW4Y6QjRWkQzxp98Xm7ir3yAf9E-UDmh?usp=sharing
+2. Open a terminal in the project folder and create a virtual environment:
+   ```
+   python -m venv venv
+   venv\Scripts\activate          (Windows)
+   source venv/bin/activate       (macOS / Linux)
+   ```
+3. Install PyTorch (CPU version) and the other libraries:
+   ```
+   pip install torch --index-url https://download.pytorch.org/whl/cpu
+   pip install -r api/requirements.txt
+   ```
+4. Start the server from the project folder (not from inside `api/`):
+   ```
+   uvicorn api.app:app --reload
+   ```
+   Internet access is needed the first time, to download the small tokenizer files from Hugging Face. Wait for `Application startup complete.`
+5. Open the Swagger UI at **http://127.0.0.1:8000/docs**, open `POST /predict`, click **Try it out**, edit the request body and click **Execute**.
+
+To load several models at startup instead of on first use, set `PRELOAD` before starting the server (Windows: `set PRELOAD=DistilBERT,ELECTRA`; macOS / Linux: `export PRELOAD=DistilBERT,ELECTRA`).
+
+### Example request
+```json
+{
+  "text": "Data Entry Clerk. We are a growing company. Work from home, no experience needed. Earn money fast. Apply using the link.",
+  "model": "DistilBERT"
+}
+```
+Response:
+```json
+{
+  "model": "DistilBERT",
+  "label": "fake",
+  "confidence": 0.999,
+  "fake_probability": 0.999,
+  "threshold": 0.7516
+}
+```
+- `text` should contain the title, company profile, description, requirements and benefits of the posting, one after another.
+- A posting is labelled `fake` when `fake_probability` is at least `threshold`. The threshold is the one chosen on the validation set for each model, so it differs between models.
+- `confidence` is the probability of the returned label; close to the threshold it can be below 0.5.
+
+### Errors
+| Request | Result |
+|---|---|
+| Empty `text` | 422 with an explanation |
+| Unknown `model` | 404 listing the known models |
+| Known model but weights not in `models/` | 404 listing the available models |
+
+### Screenshots
+![Swagger UI](docs/api_swagger_docs.png)
+![Prediction with DistilBERT](docs/api_predict_distilbert.png)
+![Prediction with ELECTRA](docs/api_predict_electra.png)
+![Validation error](docs/api_error_422.png)
