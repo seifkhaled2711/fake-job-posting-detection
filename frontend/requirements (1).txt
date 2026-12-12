@@ -1,0 +1,2 @@
+gradio>=4
+# the API libraries are also needed: pip install -r api/requirements.txt
