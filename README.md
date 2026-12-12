@@ -123,7 +123,40 @@ Response:
 | Known model but weights not in `models/` | 404 listing the available models |
 
 ### Screenshots
+
 ![Swagger UI](docs/api_swagger_docs.png)
 ![Prediction with DistilBERT](docs/api_predict_distilbert.png)
 ![Prediction with ELECTRA](docs/api_predict_electra.png)
 ![Validation error](docs/api_error_422.png)
+
+
+
+
+## Front end and real-time client
+A simple web interface built with [Gradio](https://www.gradio.app/) lets a user test the models without writing any code. It has two tabs:
+
+- **Classify:** paste a job posting, choose a model, press **Classify**. The interface shows the verdict (`FAKE` or `REAL`), the fake probability, the decision threshold of the chosen model, and a probability bar.
+- **Live (real-time client):** the result updates **while the user types**, without pressing any button. It is the real-time client of the project: every change of the text is sent to the model and the result is shown immediately.
+
+The interface loads the models directly (it reuses the code of `api/app.py`), so the FastAPI server does **not** need to be running. The text is cleaned in the same way as in the shared notebook, and each model uses the decision threshold tuned on the validation set.
+
+The interface was tested with DistilBERT and ELECTRA on Windows with Python 3.14 (CPU only).
+
+### Run it
+Follow steps 1 to 3 of the FastAPI section above (download the weights into `models/`, create the virtual environment, install PyTorch and `api/requirements.txt`). Then, from the project folder:
+```
+pip install -r frontend/requirements.txt
+python frontend/app_gradio.py
+```
+Open **http://127.0.0.1:7860** in the browser. Only the models whose weights are in `models/` appear in the model list. The first prediction with a model is slower because the model is loaded then; later predictions are fast. On a CPU the Live tab can lag a little for long texts, because the model runs after every change.
+
+### Screenshots
+**Classify tab: a suspicious posting is flagged as fake**
+
+![Classify tab](docs/gradio_classify.png)
+
+**Live tab: the result changes while the same posting is typed**
+
+![Live tab, step 1](docs/gradio_live_1.png)
+![Live tab, step 2](docs/gradio_live_2.png)
+![Live tab, step 3](docs/gradio_live_3.png)
