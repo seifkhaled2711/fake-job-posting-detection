@@ -1,5 +1,5 @@
 """
-Fake Job Posting Detection: Gradio front end with a live mode (bonus).
+Fake Job Posting Detection: Gradio front end with a live mode
 
 Tab 1 "Classify": paste a job posting, choose a model, press the button.
 Tab 2 "Live":     the result updates while you type (real-time client).
