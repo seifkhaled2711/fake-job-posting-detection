@@ -1,5 +1,49 @@
-# fake-job-posting-detection
-Fake Job Posting Detection - Basic of AI Skills project
+# Fake Job Posting Detection
+
+Team project for *Basic of AI Skills* (NLP track, Detection, idea 6). We detect fraudulent job postings with a TF-IDF baseline and six fine-tuned Hugging Face transformers, compare them fairly on the same split, explain their predictions with LIME, and serve them through a local API, a web interface and a live browser client.
+
+**Main findings (test set, fake class):** DistilBERT is the best model (F1 0.790, recall 0.776, PR-AUC 0.880), but the TF-IDF baseline (F1 0.785) is a strong competitor that is about 100 times smaller. The test set contains only 107 fake postings, so small differences are not reliable. Details are in the discussion below.
+
+## Dataset
+| Item | Value |
+|---|---|
+| Name | EMSCAD, *Employment Scam Aegean Dataset* (Kaggle: "Real / Fake Job Posting Prediction") |
+| Source | https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction |
+| Paper | Vidros, Kolias, Kambourakis, Akoglu. *Automatic Detection of Online Recruitment Frauds: Characteristics, Methods, and a Public Dataset*. Future Internet, 2017 |
+| Size | 17,880 job postings, 18 columns |
+| Task | Binary detection: `fraudulent` = 1 (fake) or 0 (real) |
+| Metrics | F1 and recall of the fake class (the data is highly imbalanced) |
+
+**Preprocessing (shared notebook).** The text fields `title`, `company_profile`, `description`, `requirements` and `benefits` are merged into one `text` field. HTML, placeholders, links and e-mail addresses are cleaned. 2,013 exact duplicate postings were removed (no postings had conflicting labels), which leaves **15,867 postings, 713 of them fake (4.49%)**. The data is split with a stratified 70/15/15 split and seed 42 into 11,106 training, 2,380 validation and 2,381 test postings (107 fake postings in each of the validation and test sets). Duplicates are removed before the split to avoid leakage.
+
+## Models and fair comparison
+- **Baseline:** TF-IDF with Logistic Regression (primary) and Linear SVM, tuned on the validation set.
+- **Transformers (fine-tuned):** DistilBERT (`distilbert-base-uncased`), BERT (`bert-base-uncased`), RoBERTa (`roberta-base`), ELECTRA-small (`google/electra-small-discriminator`), ALBERT (`albert-base-v2`), DeBERTa-v3-small (`microsoft/deberta-v3-small`).
+- **Same conditions for every model:** the same train / validation / test split, seed 42, input length of 256 tokens, 3 epochs, batch size 16, and a class-weighted loss (errors on fake postings count about 21 times more). All values are stored in `results/config.json`. The best epoch and the decision threshold are chosen on the validation set only; the test set is used once per model.
+- **Explainability:** LIME examples (true positive, false negative, false positive) and an error analysis are in section 8 and 9 of every model notebook.
+
+## Repository structure
+```
+notebooks/    shared notebook (data, EDA, baseline), one notebook per model, final comparison notebook
+data/         train / validation / test split files (or download instructions)
+models/       put the downloaded model weights (.pt) here; they are not stored in GitHub
+results/      metrics of every model (JSON), predictions, shared configuration, final comparison table
+docs/         figures and screenshots
+api/          FastAPI backend (bonus)
+frontend/     Gradio web interface with a live tab (bonus)
+client/       live browser client (bonus)
+requirements.txt   libraries used by the notebooks
+```
+
+## How to reproduce the results
+The notebooks were run on Google Colab (free T4 GPU) with a Google Drive folder called `fake-job-project`.
+1. Download `fake_job_postings.csv` from Kaggle (link above) and put it in `fake-job-project/data/` on Google Drive.
+2. Run the **shared notebook** first. It cleans the data, creates the split files and `results/config.json`, and trains the baseline.
+3. Run the **model notebooks** (any order). Each one reads the same split and configuration, trains one transformer, evaluates it once on the test set and saves `results/<ModelName>.json`, the predictions and the weights.
+4. Run the **final comparison notebook** to build the comparison table, charts and confidence intervals from the saved result files.
+
+Notes: to switch to another model only `MODEL_NAME` and `MODEL_KEY` change in the first cells. The DeBERTa notebook needs a restart of the session after its first (install) cell. Model weights (about 2 GB for all six) are shared through this Google Drive link: https://drive.google.com/drive/folders/1tW4Y6QjRWkQzxp98Xm7ir3yAf9E-UDmh?usp=sharing
+
 
 ## Final comparison and discussion
 
@@ -41,10 +85,16 @@ We did not tune hyperparameters per model: every model used the same 3 epochs, l
 Of the 107 fake postings, 42 were detected by all six transformers and 17 (16%) were missed by all six; the rest were detected by some models only. The postings missed by every model look like ordinary job ads (for example an intern assistant, a marketing database consultant, an iSeries team lead, a credit and collections clerk, a Java developer), so a text-only model has no clear signal to use. This suggests a ceiling for text-based detection on this dataset, possibly with some label noise. Since 90 postings were found by at least one transformer, the models also make partly different errors.
 
 ### Limitations
-The test set has only 107 fake postings, so differences of one or two points are not reliable. Each model was trained once with one seed. Texts are cut at 256 tokens, so the end of most postings (usually requirements and benefits) is not seen by the transformers. The explainability results (LIME) showed that the transformers can rely on industry words such as "oil" and "gas" rather than on scam wording, which is a risk for generalization. Results come from one dataset (EMSCAD) and period.
+The test set has only 107 fake postings, so differences of one or two points are not reliable. Each model was trained once with one seed. Texts are cut at 256 tokens, so the end of most postings (usually requirements and benefits) is not seen by the transformers. In the LIME examples of the BERT notebook, industry words such as "oil" and "gas" pushed postings toward fake, so a transformer can rely on topic words rather than on scam wording, which is a risk for generalization. Results come from one dataset (EMSCAD) and period.
 
+## Bonus features
+| Bonus | Where |
+|---|---|
+| FastAPI backend | `api/` (section below) |
+| Small front end (Gradio) | `frontend/` |
+| Real-time client | Live tab of the Gradio interface and `client/client.html` |
 
-## FastAPI backend
+## FastAPI backend (bonus)
 
 A local REST API serves the fine-tuned models. It is built with FastAPI and served with Uvicorn.
 
@@ -123,16 +173,15 @@ Response:
 | Known model but weights not in `models/` | 404 listing the available models |
 
 ### Screenshots
-
 ![Swagger UI](docs/api_swagger_docs.png)
 ![Prediction with DistilBERT](docs/api_predict_distilbert.png)
 ![Prediction with ELECTRA](docs/api_predict_electra.png)
 ![Validation error](docs/api_error_422.png)
+![Known model but weights not in `models/`](docs/api_error_404.png)
 
 
+## Front end and real-time client (bonus)
 
-
-## Front end and real-time client
 A simple web interface built with [Gradio](https://www.gradio.app/) lets a user test the models without writing any code. It has two tabs:
 
 - **Classify:** paste a job posting, choose a model, press **Classify**. The interface shows the verdict (`FAKE` or `REAL`), the fake probability, the decision threshold of the chosen model, and a probability bar.
@@ -160,3 +209,14 @@ Open **http://127.0.0.1:7860** in the browser. Only the models whose weights are
 ![Live tab, step 1](docs/gradio_live_1.png)
 ![Live tab, step 2](docs/gradio_live_2.png)
 ![Live tab, step 3](docs/gradio_live_3.png)
+
+## Live browser client (bonus)
+
+`client/client.html` is a separate, single-page client for real-time use. It sends the text to the `POST /predict` endpoint of the FastAPI backend while the user types (about 300 ms after the last key press; outdated requests are cancelled) and shows the label, a probability bar with a mark at the decision threshold, the response time and a status line. The model list is read from the API (`GET /models`), and the API address can be changed on the page. In our test it answered in about 56 ms for a short text with DistilBERT on a CPU.
+
+**Run it:** start the backend (`uvicorn api.app:app --reload`, see the FastAPI section) and open `client/client.html` in a browser by double-clicking it. The API allows browser requests (CORS) because it only listens on the local machine.
+
+![Live client, step 1](docs/client_live_1.png)
+![Live client, step 2](docs/client_live_2.png)
+![Live client, step 3](docs/client_live_3.png)
+
