@@ -258,4 +258,4 @@ Open **http://127.0.0.1:7860** in the browser. Only the models whose weights are
 | 3 | [Seif eldin ahmed] | [Seifahmed066] | RoBERTa | Documentation: README and final discussion |
 | 4 | [Joudy wael] | [(Jud-wael] | ELECTRA-small | Bonus: FastAPI backend (`api/`) |
 | 5 | [Jana adel] | [janaadel3003-cpu] | ALBERT | Bonus: Gradio front end and live browser client (`frontend/`, `client/`) |
-| 6 | [Jana reda] | [janareda17-ui] | DeBERTa-v3-small | Bonus: quantization notebook (`notebooks/09_quantization_DistilBERT.ipynb`) |
+| 6 | [Jana reda] | [janareda17-ui] | DeBERTa-v3-small | Bonus: quantization notebook (`notebooks/quantization_DistilBERT.ipynb`) |
