@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake Job Posting Detection: live client</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1d1d1f; --muted:#6b6b70; --card:#f4f5f7; --line:#d5d7dc; --fake:#c62828; --real:#2e7d32; --accent:#e65100; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111114; --fg:#ececf0; --muted:#9a9aa3; --card:#1c1c21; --line:#34343b; --fake:#ef5350; --real:#66bb6a; --accent:#ff8a3d; }
+  }
+  body { font-family: system-ui, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--fg); margin:0; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  p.sub { color: var(--muted); margin: 0 0 20px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin: 14px 0 6px; }
+  select, textarea { width:100%; box-sizing:border-box; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:10px; font: inherit; }
+  textarea { min-height: 180px; resize: vertical; }
+  .result { margin-top: 20px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .verdict { font-size: 1.6rem; font-weight: 700; }
+  .verdict.fake { color: var(--fake); } .verdict.real { color: var(--real); }
+  .bar { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; margin: 12px 0 6px; position: relative; }
+  .bar > div { height: 100%; background: var(--fake); width: 0%; transition: width .25s; }
+  .tick { position:absolute; top:-3px; bottom:-3px; width:2px; background: var(--fg); }
+  .meta { color: var(--muted); font-size:.85rem; }
+  .status { margin-top: 10px; font-size:.85rem; color: var(--muted); }
+  .error { color: var(--fake); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fake Job Posting Detection</h1>
+  <p class="sub">Live client: the text is sent to the FastAPI backend while you type and the result updates immediately.</p>
+
+  <label for="api">API address</label>
+  <input id="api" value="http://127.0.0.1:8000" style="width:100%;box-sizing:border-box;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit">
+
+  <label for="model">Model</label>
+  <select id="model"><option>DistilBERT</option></select>
+
+  <label for="text">Job posting (title, company profile, description, requirements, benefits)</label>
+  <textarea id="text" placeholder="Start typing a job posting..."></textarea>
+
+  <div class="result" id="result" hidden>
+    <div class="verdict" id="verdict"></div>
+    <div class="bar"><div id="fill"></div><span class="tick" id="tick"></span></div>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="status" id="status">Waiting for text.</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const DEBOUNCE_MS = 300;          // wait a little after the last key press
+let timer = null, controller = null, requestId = 0;
+
+function apiUrl(path) { return $("api").value.replace(/\/+$/, "") + path; }
+function setStatus(msg, isError) { $("status").textContent = msg; $("status").className = "status" + (isError ? " error" : ""); }
+
+async function loadModels() {
+  try {
+    const r = await fetch(apiUrl("/models"));
+    const data = await r.json();
+    if (!data.available_models.length) { setStatus("The API has no model weights in models/.", true); return; }
+    $("model").innerHTML = data.available_models.map(m => `<option>${m}</option>`).join("");
+    if (data.available_models.includes(data.default)) $("model").value = data.default;
+    setStatus("Connected. Start typing.");
+  } catch (e) {
+    setStatus("Cannot reach the API at " + $("api").value + ". Start it with: uvicorn api.app:app --reload", true);
+  }
+}
+
+async function classify() {
+  const text = $("text").value;
+  if (!text.trim()) { $("result").hidden = true; setStatus("Waiting for text."); return; }
+  if (controller) controller.abort();                  // cancel the previous request
+  controller = new AbortController();
+  const myId = ++requestId;
+  const t0 = performance.now();
+  setStatus("Classifying...");
+  try {
+    const r = await fetch(apiUrl("/predict"), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, model: $("model").value }), signal: controller.signal });
+    const data = await r.json();
+    if (myId !== requestId) return;                     // a newer request exists: ignore this answer
+    if (!r.ok) {
+      const d = Array.isArray(data.detail) ? data.detail.map(x => x.msg).join("; ") : data.detail;
+      $("result").hidden = true; setStatus("Error " + r.status + ": " + d, true); return;
+    }
+    const ms = Math.round(performance.now() - t0);
+    $("result").hidden = false;
+    $("verdict").textContent = data.label.toUpperCase();
+    $("verdict").className = "verdict " + data.label;
+    $("fill").style.width = (data.fake_probability * 100).toFixed(1) + "%";
+    $("tick").style.left = (data.threshold * 100).toFixed(1) + "%";
+    $("meta").textContent = `Fake probability ${(data.fake_probability * 100).toFixed(1)}% | flagged at ${(data.threshold * 100).toFixed(1)}% or more (black mark) | model ${data.model} | ${ms} ms`;
+    setStatus("Updated " + new Date().toLocaleTimeString());
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    setStatus("Cannot reach the API at " + $("api").value + ". Is the server running?", true);
+  }
+}
+
+function schedule() { clearTimeout(timer); timer = setTimeout(classify, DEBOUNCE_MS); }
+$("text").addEventListener("input", schedule);          // fires on every change while typing
+$("model").addEventListener("change", classify);
+$("api").addEventListener("change", () => { loadModels().then(classify); });
+loadModels();
+</script>
+</body>
+</html>
