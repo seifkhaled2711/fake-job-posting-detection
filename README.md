@@ -247,3 +247,15 @@ Open **http://127.0.0.1:7860** in the browser. Only the models whose weights are
 - **Speed** improves by 1.29 times on the CPU. The time was measured on the first 500 test postings (batch of 32, median of 3 runs after a warm-up) and includes tokenization. It depends on the processor, and it cannot be compared with the GPU time of the comparison table (2.50 ms per posting).
 - **Accuracy** drops by about 3 points on every measure, including PR-AUC, which does not depend on the threshold, so this is a real but small loss of quality and not only an effect of the threshold. With 107 fake postings in the test set, 3 postings correspond to about 3 points of recall.
 - **Trade-off.** The quantized model keeps most of the quality at about half the size and is faster on a CPU, but its F1 (0.762) is lower than that of the TF-IDF baseline (0.785) and close to that of BERT (0.758), so quantization removes the small advantage DistilBERT had over the baseline. It is a sensible choice only when memory or CPU speed matter more than the last points of F1 and recall.
+
+
+
+## Team and roles
+| # | Member | GitHub username | Model notebook | Additional responsibility |
+|---|---|---|---|---|
+| 1 | [Seif eldin khaled] | [seifkhaled2711] | DistilBERT | Data acquisition and preprocessing: shared notebook (data, EDA, split) and TF-IDF baseline; repository management |
+| 2 | [Ismail abdelhamid] | [7mmmessi3131-stack] | BERT | Evaluation and visualization: final comparison notebook |
+| 3 | [Seif eldin ahmed] | [Seifahmed066] | RoBERTa | Documentation: README and final discussion |
+| 4 | [Joudy wael] | [(Jud-wael] | ELECTRA-small | Bonus: FastAPI backend (`api/`) |
+| 5 | [Jana adel] | [janaadel3003-cpu] | ALBERT | Bonus: Gradio front end and live browser client (`frontend/`, `client/`) |
+| 6 | [Jana reda] | [janareda17-ui] | DeBERTa-v3-small | Bonus: quantization notebook (`notebooks/09_quantization_DistilBERT.ipynb`) |
