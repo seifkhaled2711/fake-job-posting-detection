@@ -27,6 +27,7 @@ from typing import Dict, List
 
 import torch
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
 
@@ -114,6 +115,10 @@ app = FastAPI(
     version="1.0",
     lifespan=lifespan,
 )
+
+# Allow the browser client (client/client.html, opened from a file or another local port) to call the API.
+# The server only listens on the local machine, so allowing every origin is acceptable here.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
 class PredictRequest(BaseModel):
