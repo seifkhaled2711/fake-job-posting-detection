@@ -220,3 +220,30 @@ Open **http://127.0.0.1:7860** in the browser. Only the models whose weights are
 ![Live client, step 2](docs/client_live_2.png)
 ![Live client, step 3](docs/client_live_3.png)
 
+
+
+
+## Quantization of the best model
+
+`notebooks/quantization_DistilBERT.ipynb` quantizes DistilBERT, the best model of the comparison, and reports the change in **size, speed and accuracy**.
+
+**Method.** PyTorch dynamic quantization (`torch.ao.quantization.quantize_dynamic`): the weights of the 38 linear layers are stored as 8-bit integers instead of 32-bit floats, and activations are quantized on the fly. Embeddings and normalization layers stay in 32 bits. Both models are evaluated on the same test set, with the decision threshold tuned on the validation set for the original model, and timed with the same code on the same CPU (Google Colab). Nothing is trained or tuned on the test set. The results are saved in `results/quantization/`.
+
+| | fp32 (original) | int8 (quantized) | Change |
+|---|---|---|---|
+| Model size (MB) | 267.9 | 138.7 | -48.2% |
+| Inference time (ms per posting, CPU, tokenization included) | 403.5 | 313.0 | -22.4% (1.29x faster) |
+| F1 of the fake class | 0.790 | 0.762 | -2.9 points |
+| Recall of the fake class | 0.776 | 0.748 | -2.8 points |
+| Precision of the fake class | 0.806 | 0.777 | -2.9 points |
+| PR-AUC | 0.880 | 0.850 | -3.0 points |
+
+10 of the 2,381 test predictions changed after quantization.
+
+![Size, speed and F1 before and after quantization](docs/13_quantization_DistilBERT.png)
+
+**Discussion**
+- **Size** almost halves (-48%), but the model does not become four times smaller, because the embeddings (a large part of DistilBERT) are not quantized.
+- **Speed** improves by 1.29 times on the CPU. The time was measured on the first 500 test postings (batch of 32, median of 3 runs after a warm-up) and includes tokenization. It depends on the processor, and it cannot be compared with the GPU time of the comparison table (2.50 ms per posting).
+- **Accuracy** drops by about 3 points on every measure, including PR-AUC, which does not depend on the threshold, so this is a real but small loss of quality and not only an effect of the threshold. With 107 fake postings in the test set, 3 postings correspond to about 3 points of recall.
+- **Trade-off.** The quantized model keeps most of the quality at about half the size and is faster on a CPU, but its F1 (0.762) is lower than that of the TF-IDF baseline (0.785) and close to that of BERT (0.758), so quantization removes the small advantage DistilBERT had over the baseline. It is a sensible choice only when memory or CPU speed matter more than the last points of F1 and recall.
